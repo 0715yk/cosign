@@ -15,3 +15,4 @@
 | [0001](0001-harness-from-asset-market-lab.md) | 하네스를 asset-market-lab 에서 가져와 Cosign 에 맞게 고친다 | 수락 |
 | [0002](0002-stack-next-tailwind-shadcn.md) | 스택: Next.js 16 + React 19 + Tailwind v4 + shadcn/ui, 다크 기본, i18n·DB 없음 | 수락 |
 | [0003](0003-fan-rewards-non-monetary.md) | 팬 보상은 비금전: 돈·양도 가능한 자산을 결과에 걸지 않는다 | 수락 |
+| [0004](0004-support-per-work-paid-comments.md) | 응원은 곡에, 코시그니처는 래퍼 단위, 댓글은 유료·반응은 무료, 게시물은 내리기만 | 수락 |

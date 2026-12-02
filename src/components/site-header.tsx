@@ -10,7 +10,7 @@ const NAV = [
   { href: "/", label: "둘러보기", short: "둘러보기", section: "/r/" },
   { href: "/showcase", label: "쇼케이스", short: "쇼케이스" },
   { href: "/join", label: "래퍼로 시작하기", short: "시작하기" },
-  { href: "/me", label: "내 코시그니처", short: "내 사인" },
+  { href: "/me", label: "내 페이지", short: "내 페이지", section: "/u/" },
 ] as const;
 
 // aria-current="page" 는 정확히 같은 경로에만. 하위 경로(래퍼 페이지)에서는 "true"로 상위 메뉴만 표시한다.

@@ -4,7 +4,7 @@
 import type { Rapper, Support } from "@/lib/domain/types";
 import { appendEntry, type LedgerEntry } from "./hash-chain";
 
-export const KIND = { registered: "rapper.registered", support: "support" } as const;
+export const KIND = { registered: "rapper.registered", support: "support", workHidden: "work.hidden" } as const;
 
 export interface RegisteredPayload {
   handle: string;
@@ -12,14 +12,25 @@ export interface RegisteredPayload {
 }
 export interface SupportPayload {
   rapperHandle: string;
+  /** 응원한 곡. 옛 기록에는 없다 */
+  workId?: string;
   fan: string;
   amount: number;
   supporterNo: number;
+  /** 댓글. 없으면 그냥 응원 */
+  message?: string;
+}
+
+/** 래퍼가 곡을 내린 기록. 지우지 않고 "내렸다"를 남긴다 */
+export interface WorkHiddenPayload {
+  rapperHandle: string;
+  workId: string;
+  title: string;
 }
 
 export interface PendingRecord {
   kind: string;
-  payload: RegisteredPayload | SupportPayload;
+  payload: RegisteredPayload | SupportPayload | WorkHiddenPayload;
   at: string;
 }
 
@@ -31,7 +42,7 @@ export const registeredRecord = (r: Pick<Rapper, "handle" | "name" | "registered
 
 export const supportRecord = (s: Support): PendingRecord => ({
   kind: KIND.support,
-  payload: { rapperHandle: s.rapperHandle, fan: s.fan, amount: s.amount, supporterNo: s.supporterNo },
+  payload: { rapperHandle: s.rapperHandle, workId: s.workId, fan: s.fan, amount: s.amount, supporterNo: s.supporterNo, message: s.message },
   at: s.at,
 });
 
@@ -52,18 +63,34 @@ export async function buildChain(records: readonly PendingRecord[]): Promise<Led
 }
 
 /**
- * 원장을 다시 쌓을 기록 목록: 예시 기록을 맨 앞에 두고, 이미 있는 이 브라우저의 기록을 원래 순서대로 뒤에 붙인다.
- * 옛 저장본(예시 없이 내 기록만 있던 체인)을 옮길 때 쓴다.
+ * 옛 저장본(원장째 저장하던 시절)의 체인에서 이 브라우저가 남긴 기록만 골라낸다. 원래 순서를 지킨다.
+ * 예시 기록(예시 래퍼 등록, 예시 팬의 응원)은 코드에서 다시 만들므로 뺀다.
  */
-export function reseedRecords(
-  samples: readonly PendingRecord[],
-  existing: readonly Pick<LedgerEntry, "kind" | "payload" | "at">[],
+export function myRecordsFromChain(
+  chain: readonly Pick<LedgerEntry, "kind" | "payload" | "at">[],
+  sampleRappers: readonly Pick<Rapper, "handle">[],
+  sampleSupports: readonly Pick<Support, "fan">[],
 ): PendingRecord[] {
-  return [...samples, ...existing.map((e) => ({ kind: e.kind, payload: e.payload as PendingRecord["payload"], at: e.at }))];
+  const sampleHandles = new Set(sampleRappers.map((r) => r.handle));
+  const sampleFans = new Set(sampleSupports.map((s) => s.fan));
+  return chain
+    .filter((e) => {
+      const p = e.payload as Partial<RegisteredPayload & SupportPayload>;
+      if (e.kind === KIND.registered) return !sampleHandles.has(p.handle ?? "");
+      if (e.kind === KIND.support) return !sampleFans.has(p.fan ?? "");
+      return true;
+    })
+    .map((e) => ({ kind: e.kind, payload: e.payload as PendingRecord["payload"], at: e.at }));
 }
 
 /** 이 래퍼와 관련된 기록인가(등록 또는 이 래퍼에게 간 응원). */
 export function concernsRapper(entry: Pick<LedgerEntry, "kind" | "payload">, handle: string): boolean {
-  const p = entry.payload as Partial<RegisteredPayload & SupportPayload>;
-  return entry.kind === KIND.registered ? p.handle === handle : entry.kind === KIND.support && p.rapperHandle === handle;
+  const p = entry.payload as Partial<RegisteredPayload & SupportPayload & WorkHiddenPayload>;
+  return entry.kind === KIND.registered ? p.handle === handle : (entry.kind === KIND.support || entry.kind === KIND.workHidden) && p.rapperHandle === handle;
+}
+
+/** 이 곡과 관련된 기록인가(그 곡에 간 응원, 그 곡을 내린 기록). */
+export function concernsWork(entry: Pick<LedgerEntry, "kind" | "payload">, rapperHandle: string, workId: string): boolean {
+  const p = entry.payload as Partial<SupportPayload & WorkHiddenPayload>;
+  return (entry.kind === KIND.support || entry.kind === KIND.workHidden) && p.rapperHandle === rapperHandle && p.workId === workId;
 }

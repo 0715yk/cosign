@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { RapperGrid } from "@/components/rapper-grid";
+import { HomeFeed } from "@/components/home-feed";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Cosign — 먼저 알아본 사람의 기록" };
@@ -32,13 +32,10 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="browse" className="space-y-4">
-        <div className="flex items-end justify-between">
-          <h2 id="browse" className="text-xl font-semibold">
-            둘러보기
-          </h2>
-          <p className="text-sm text-muted-foreground">아직 알려지지 않은 래퍼일수록 앞 번호의 코시그니처를 받아요</p>
-        </div>
-        <RapperGrid />
+        <h2 id="browse" className="text-xl font-semibold">
+          둘러보기
+        </h2>
+        <HomeFeed />
       </section>
     </div>
   );

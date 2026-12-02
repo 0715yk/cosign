@@ -3,9 +3,11 @@ import {
   cosignatureLabel,
   cosignaturesOf,
   discoveryScore,
+  firstSupporters,
   nextSupporterNo,
   supporterCount,
   totalAmount,
+  workTotal,
 } from "./cosignature";
 import type { Support } from "./types";
 
@@ -60,5 +62,22 @@ describe("코시그니처", () => {
     cosignaturesOf(supports, "fanA", (h) => h);
     nextSupporterNo(supports, "jay", "fanZ");
     expect(supports).toEqual(copy);
+  });
+});
+
+describe("먼저 알아본 사람들·곡 합계", () => {
+  it("팬마다 첫 응원 하나, 번호 순, limit", () => {
+    expect(firstSupporters(supports, "jay").map((x) => [x.fan, x.supporterNo, x.id])).toEqual([
+      ["fanA", 1, "1"],
+      ["fanB", 2, "2"],
+    ]);
+    expect(firstSupporters(supports, "jay", 1)).toHaveLength(1);
+    expect(firstSupporters(supports, "nobody")).toEqual([]);
+  });
+
+  it("곡 합계는 그 곡 응원만", () => {
+    const withWork = supports.map((x, i) => ({ ...x, workId: i % 2 ? "w2" : "w1" }));
+    expect(workTotal(withWork, "jay", "w1")).toBe(30);
+    expect(workTotal(withWork, "jay", "w2")).toBe(5);
   });
 });

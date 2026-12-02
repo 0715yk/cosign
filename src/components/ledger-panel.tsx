@@ -4,16 +4,21 @@ import { useState } from "react";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { shortHash, verifyChain, type LedgerEntry, type Verification } from "@/lib/ledger/hash-chain";
-import { KIND, concernsRapper } from "@/lib/ledger/records";
+import { FanLink } from "@/components/fan-link";
+import { KIND, concernsRapper, concernsWork } from "@/lib/ledger/records";
 import { useLedgerStore } from "@/store/ledger-store";
 
-const KIND_LABEL: Record<string, string> = { [KIND.support]: "응원", [KIND.registered]: "래퍼 등록" };
+const KIND_LABEL: Record<string, string> = { [KIND.support]: "응원", [KIND.registered]: "래퍼 등록", [KIND.workHidden]: "게시물 내림" };
 
-/** 원장 기록. rapperHandle 을 주면 그 래퍼와 관련된 항목만 보여 주되, 검증은 체인 전체로 한다. */
-export function LedgerPanel({ rapperHandle }: { rapperHandle?: string }) {
-  const chain = useLedgerStore((s) => s.chain);
+/** 원장 기록. rapperHandle(·workId)을 주면 관련 항목만 보여 주되, 검증은 체인 전체로 한다. */
+export function LedgerPanel({ rapperHandle, workId }: { rapperHandle?: string; workId?: string }) {
+  const { chain, rappers, fan } = useLedgerStore();
   const [result, setResult] = useState<Verification | null>(null);
-  const visible = rapperHandle ? chain.filter((e) => concernsRapper(e, rapperHandle)) : chain;
+  const visible = rapperHandle
+    ? chain.filter((e) => (workId ? concernsWork(e, rapperHandle, workId) : concernsRapper(e, rapperHandle)))
+    : chain;
+  const scopeLabel = workId ? "이 곡 관련" : "이 래퍼 관련";
+  const titleOf = (handle: string, id?: string) => rappers.find((r) => r.handle === handle)?.works.find((w) => w.id === id)?.title;
 
   return (
     <section aria-labelledby="ledger" className="space-y-3">
@@ -22,7 +27,7 @@ export function LedgerPanel({ rapperHandle }: { rapperHandle?: string }) {
           원장 기록
         </h2>
         <span className="text-xs text-muted-foreground">
-          {rapperHandle ? `이 래퍼 관련 ${visible.length}건 · 전체 ${chain.length}건` : `전체 ${chain.length}건`} · 각 기록이 앞
+          {rapperHandle ? `${scopeLabel} ${visible.length}건 · 전체 ${chain.length}건` : `전체 ${chain.length}건`} · 각 기록이 앞
           기록의 해시를 품습니다
         </span>
         <Button size="sm" variant="outline" className="ml-auto" onClick={async () => setResult(await verifyChain(chain))}>
@@ -53,7 +58,7 @@ export function LedgerPanel({ rapperHandle }: { rapperHandle?: string }) {
       ) : (
         <ol className="divide-y rounded-lg border text-sm">
           {[...visible].reverse().map((e) => (
-            <LedgerRow key={e.hash} entry={e} />
+            <LedgerRow key={e.hash} entry={e} me={fan} titleOf={titleOf} />
           ))}
         </ol>
       )}
@@ -61,18 +66,34 @@ export function LedgerPanel({ rapperHandle }: { rapperHandle?: string }) {
   );
 }
 
-function LedgerRow({ entry }: { entry: LedgerEntry }) {
-  const p = entry.payload as Record<string, unknown>;
-  const summary =
-    entry.kind === KIND.support
-      ? `${p.fan} → ${p.rapperHandle} · ${p.amount} 토큰 · ${p.supporterNo}번째`
-      : `${p.name} (@${p.handle})`;
+function LedgerRow({
+  entry,
+  me,
+  titleOf,
+}: {
+  entry: LedgerEntry;
+  me: string;
+  titleOf: (handle: string, workId?: string) => string | undefined;
+}) {
+  const p = entry.payload as Record<string, string | number | undefined>;
+  const handle = String(p.rapperHandle ?? p.handle ?? "");
+  const title = titleOf(handle, p.workId as string | undefined);
   return (
     <li className="grid gap-1 px-3 py-2 sm:grid-cols-[4.5rem_1fr_auto] sm:items-center">
       <span className="font-mono text-xs text-muted-foreground">기록 {entry.index + 1}</span>
-      <span>
+      <span className="min-w-0">
         <span className="mr-2 rounded bg-secondary px-1.5 py-0.5 text-xs">{KIND_LABEL[entry.kind] ?? entry.kind}</span>
-        {summary}
+        {entry.kind === KIND.support ? (
+          <>
+            <FanLink fan={String(p.fan)} me={me} /> → {handle}
+            {title && ` · ${title}`} · {p.amount} 토큰 · {p.supporterNo}번째
+            {p.message && <span className="block truncate text-xs text-muted-foreground">“{p.message}”</span>}
+          </>
+        ) : entry.kind === KIND.workHidden ? (
+          `${handle} · ${p.title}`
+        ) : (
+          `${p.name} (@${p.handle})`
+        )}
       </span>
       <span className="font-mono text-xs text-muted-foreground" title={entry.hash}>
         {shortHash(entry.hash)} · {new Date(entry.at).toLocaleString("ko-KR")}

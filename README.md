@@ -15,24 +15,18 @@ npm run dev        # http://localhost:3000
 
 검증: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. 커밋 전 게이트는 `sh scripts/check.sh fast`.
 
-## 지금 되는 것 (1단계: 뼈대)
+## 지금 되는 것
 
-| 경로 | 내용 |
-|---|---|
-| `/` | 래퍼 둘러보기. 서포터 수 순 |
-| `/r/[handle]` | 래퍼 페이지. 영상(유튜브 임베드), 응원 → 코시그니처 발급, 먼저 알아본 사람들, 원장 기록과 검증 |
-| `/join` | 래퍼 등록. 등록 시각이 원장에 기록됨 |
-| `/me` | 내 코시그니처, 발굴 점수 |
-| `/showcase` | 월간 쇼케이스 안내(아직 열리지 않음) |
+화면별 내용은 [docs/product.md 의 "화면"](docs/product.md#화면-poc) 표가 원본이다(곡 피드, 래퍼·게시물·사람 페이지, 등록, 쇼케이스 안내).
 
-데이터는 서버 없이 **이 브라우저(localStorage)** 에만 있다. 응원·등록 기록은 로컬 해시 체인(`src/lib/ledger/hash-chain.ts`)에 이어 붙고, "검증하기"가 처음부터 다시 계산해 중간이 바뀌었는지 확인한다. 블록체인이 아니라 그 동작을 흉내 낸 것이다. 돈은 오가지 않는다.
+데이터는 서버 없이 **이 브라우저(localStorage)** 에만 있다. 응원·댓글·래퍼 등록·게시물 내림 기록은 로컬 해시 체인(`src/lib/ledger/hash-chain.ts`)에 이어 붙고, "검증하기"가 처음부터 다시 계산해 중간이 바뀌었는지 확인한다. 블록체인이 아니라 그 동작을 흉내 낸 것이다. 무료 반응은 응원이 아니라 체인에 넣지 않는다. 돈은 오가지 않는다.
 
 ## 구조
 
 ```
 docs/product.md              기획 메모(왜·용어·보상 설계·법적 경계·단계)
-src/lib/domain/              래퍼·응원·코시그니처 타입과 순수 계산(서포터 번호, 발굴 점수), 유튜브 링크 파싱, 등록 입력 검사
-src/lib/ledger/hash-chain.ts 로컬 해시 체인(추가·검증)
+src/lib/domain/              타입과 순수 계산: 서포터 번호·발굴 점수, 탑 서포터 순위, 사람 페이지, 곡 피드, 유료 댓글·무료 반응, 유튜브 링크, 등록 입력 검사
+src/lib/ledger/              로컬 해시 체인(추가·검증)과 원장 기록 모양(records.ts)
 src/store/ledger-store.ts    브라우저 저장(zustand persist). 2단계에서 테스트넷으로 바뀌는 자리
 src/components/ui/           shadcn/ui 컴포넌트(Radix 기반, 저장소에 복사됨)
 src/components/              화면 조각

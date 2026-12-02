@@ -17,9 +17,9 @@ afterEach(cleanup);
 describe("SupportDialog", () => {
   it.each(["닫기 버튼", "Esc"])("응원 → %s 로 닫기 → 다시 열면 응원 화면", async (how) => {
     const user = userEvent.setup();
-    render(<SupportDialog rapper={SAMPLE_RAPPERS[0]} nextNo={4} already={false} />);
+    render(<SupportDialog rapper={SAMPLE_RAPPERS[0]} work={SAMPLE_RAPPERS[0].works[0]} nextNo={4} already={false} />);
 
-    await user.click(screen.getByRole("button", { name: /응원하고 사인 남기기/ }));
+    await user.click(screen.getByRole("button", { name: /이 곡 응원하기/ }));
     await user.click(screen.getByRole("button", { name: "응원하기" }));
     expect(await screen.findByText("사인이 남았습니다")).toBeTruthy();
 
@@ -27,15 +27,15 @@ describe("SupportDialog", () => {
     else await user.click(screen.getAllByRole("button", { name: "닫기" }).find((b) => !b.querySelector("svg"))!);
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: /응원하고 사인 남기기/ }));
+    await user.click(screen.getByRole("button", { name: /이 곡 응원하기/ }));
     expect(screen.getByRole("button", { name: "응원하기" })).toBeTruthy();
     expect(screen.queryByText("사인이 남았습니다")).toBeNull();
   });
 
   it("이미 서포터면 번호가 그대로라고 안내한다", async () => {
     const user = userEvent.setup();
-    render(<SupportDialog rapper={SAMPLE_RAPPERS[0]} nextNo={4} already />);
-    await user.click(screen.getByRole("button", { name: /응원하고 사인 남기기/ }));
-    expect(screen.getByRole("dialog").textContent).toContain("이미 4번째 서포터");
+    render(<SupportDialog rapper={SAMPLE_RAPPERS[0]} work={SAMPLE_RAPPERS[0].works[0]} nextNo={4} already />);
+    await user.click(screen.getByRole("button", { name: /이 곡 응원하기/ }));
+    expect(screen.getByRole("dialog").textContent).toContain("이미 제이케이의 4번째 서포터");
   });
 });

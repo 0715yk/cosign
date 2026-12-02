@@ -48,3 +48,23 @@ export function cosignatureLabel(c: Pick<Cosignature, "rapperName" | "supporterN
 export function discoveryScore(cosignature: Pick<Cosignature, "supporterNo">, currentSupporters: number): number {
   return Math.max(0, currentSupporters - cosignature.supporterNo);
 }
+
+/** 그 래퍼를 먼저 알아본 사람들: 팬마다 첫 응원 하나, 서포터 번호 순. */
+export function firstSupporters(supports: readonly Support[], rapperHandle: string, limit = Infinity): Support[] {
+  const seen = new Set<string>();
+  const firsts: Support[] = [];
+  for (const s of [...supports].filter((x) => x.rapperHandle === rapperHandle).sort((a, b) => a.at.localeCompare(b.at))) {
+    if (seen.has(s.fan)) continue;
+    seen.add(s.fan);
+    firsts.push(s);
+  }
+  return firsts.sort((a, b) => a.supporterNo - b.supporterNo).slice(0, limit);
+}
+
+/** 응원·댓글 화면에서 고를 수 있는 금액(테스트 토큰). 응원 다이얼로그와 댓글 입력이 같이 쓴다. */
+export const SUPPORT_AMOUNTS = [1, 5, 10, 50] as const;
+
+/** 그 곡에 보낸 응원 합계. */
+export function workTotal(supports: readonly Support[], rapperHandle: string, workId: string): number {
+  return supports.filter((s) => s.rapperHandle === rapperHandle && s.workId === workId).reduce((sum, s) => sum + s.amount, 0);
+}

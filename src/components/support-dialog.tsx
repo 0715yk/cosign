@@ -14,14 +14,15 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cosignatureLabel } from "@/lib/domain/cosignature";
-import type { Rapper } from "@/lib/domain/types";
+import { SUPPORT_AMOUNTS, cosignatureLabel } from "@/lib/domain/cosignature";
+import type { Rapper, Work } from "@/lib/domain/types";
 import { useLedgerStore } from "@/store/ledger-store";
 
-const AMOUNTS = [1, 5, 10, 50] as const;
-
-/** nextNo: 이 팬이 받을(이미 서포터면 이미 가진) 번호. already: 이미 응원한 적이 있는가. */
-export function SupportDialog({ rapper, nextNo, already }: { rapper: Rapper; nextNo: number; already: boolean }) {
+/**
+ * 곡에 응원을 보낸다. 코시그니처 번호는 래퍼 단위라, 다른 곡을 응원해도 이 래퍼에서의 번호는 처음 것 그대로다.
+ * nextNo: 이 팬이 받을(이미 서포터면 이미 가진) 번호. already: 이 래퍼를 응원한 적이 있는가.
+ */
+export function SupportDialog({ rapper, work, nextNo, already }: { rapper: Rapper; work: Work; nextNo: number; already: boolean }) {
   const support = useLedgerStore((s) => s.support);
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState<string>("5");
@@ -31,7 +32,7 @@ export function SupportDialog({ rapper, nextNo, already }: { rapper: Rapper; nex
   async function submit() {
     setBusy(true);
     try {
-      const entry = await support(rapper.handle, Number(amount));
+      const entry = await support(rapper.handle, work.id, Number(amount));
       setDone(entry.supporterNo);
     } finally {
       setBusy(false);
@@ -49,27 +50,29 @@ export function SupportDialog({ rapper, nextNo, already }: { rapper: Rapper; nex
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <Button size="lg">
-          <PenLine aria-hidden /> 응원하고 사인 남기기
+          <PenLine aria-hidden /> 이 곡 응원하기
         </Button>
       </DialogTrigger>
       <DialogContent>
         {done === null ? (
           <>
             <DialogHeader>
-              <DialogTitle>{rapper.name}에게 응원 보내기</DialogTitle>
+              <DialogTitle>
+                {rapper.name} · {work.title} 응원하기
+              </DialogTitle>
               <DialogDescription>
                 {already ? (
                   <>
-                    당신은 이미 <span className="font-mono text-foreground">{nextNo}번째</span> 서포터입니다. 추가 응원은 번호를 바꾸지 않고 받은
-                    응원에 더해집니다.
+                    당신은 이미 {rapper.name}의 <span className="font-mono text-foreground">{nextNo}번째</span> 서포터입니다. 추가
+                    응원은 번호를 바꾸지 않고 이 곡과 {rapper.name}이(가) 받은 응원에 더해집니다.
                   </>
                 ) : (
                   <>
-                    지금 응원하면 당신은 <span className="font-mono text-foreground">{nextNo}번째</span> 서포터가 됩니다.
+                    지금 응원하면 당신은 {rapper.name}의 <span className="font-mono text-foreground">{nextNo}번째</span> 서포터가
+                    됩니다.
                   </>
                 )}{" "}
-                POC 라 실제 돈은
-                오가지 않고, 기록만 이 브라우저의 해시 체인에 남습니다.
+                POC 라 실제 돈은 오가지 않고, 기록만 이 브라우저의 해시 체인에 남습니다.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-2">
@@ -79,7 +82,7 @@ export function SupportDialog({ rapper, nextNo, already }: { rapper: Rapper; nex
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {AMOUNTS.map((a) => (
+                  {SUPPORT_AMOUNTS.map((a) => (
                     <SelectItem key={a} value={String(a)}>
                       {a} 토큰
                     </SelectItem>

@@ -8,3 +8,4 @@
 - 2026-12-02 · `incident` · `ledger` — [예시 래퍼·응원이 원장에 없어 서포터 목록과 원장 건수가 어긋남](2026-12-02-sample-supports-missing-from-ledger.md)
 - 2026-12-02 · `incident` · `store` — [예시 데이터를 고쳐도 한 번 열어 본 브라우저에는 옛 값이 계속 보임](2026-12-02-sample-data-stuck-in-storage.md)
 - 2026-12-02 · `ops` · `harness` — [새 저장소 cosign 을 만들고 asset-market-lab 하네스를 옮김](2026-12-02-repo-bootstrap.md)
+- 2026-12-02 · `gotcha` · `store` — [원장을 통째로 저장하면 예시 데이터를 바꿀 때마다 원장과 화면이 다시 어긋남](2026-12-02-ledger-rebuilt-from-samples.md)

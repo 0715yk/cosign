@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_RAPPERS, SAMPLE_SUPPORTS } from "@/lib/domain/sample-data";
 import type { Rapper, Support } from "@/lib/domain/types";
 import { verifyChain } from "./hash-chain";
-import { KIND, buildChain, concernsRapper, reseedRecords, sampleRecords, type PendingRecord } from "./records";
+import { KIND, buildChain, concernsRapper, concernsWork, myRecordsFromChain, sampleRecords } from "./records";
 
 const rapper = (handle: string, registeredAt: string): Rapper => ({
   handle, name: handle, tagline: "", from: "", genres: [], works: [], registeredAt,
@@ -35,15 +35,17 @@ describe("sampleRecords", () => {
   });
 });
 
-describe("reseedRecords", () => {
-  it("예시를 앞에, 내 기록을 원래 순서대로 뒤에", () => {
-    const samples: PendingRecord[] = [{ kind: KIND.registered, payload: { handle: "a", name: "A" }, at: "2026-11-01" }];
-    const mine = [
-      { kind: KIND.support, payload: { rapperHandle: "a", fan: "me", amount: 5, supporterNo: 1 }, at: "2026-12-02T01" },
-      { kind: KIND.registered, payload: { handle: "me-rapper", name: "Me" }, at: "2026-12-02T02" },
+describe("myRecordsFromChain", () => {
+  it("옛 체인에서 예시 등록·예시 팬 응원을 빼고 내 기록만 순서대로", () => {
+    const chain = [
+      { kind: KIND.registered, payload: { handle: "jay-k", name: "J" }, at: "1" },
+      { kind: KIND.support, payload: { rapperHandle: "jay-k", fan: "fan-early", amount: 10, supporterNo: 1 }, at: "2" },
+      { kind: KIND.support, payload: { rapperHandle: "jay-k", fan: "me", amount: 50, supporterNo: 4 }, at: "3" },
+      { kind: KIND.registered, payload: { handle: "b-rave", name: "B" }, at: "4" },
+      { kind: KIND.workHidden, payload: { rapperHandle: "b-rave", workId: "w", title: "t" }, at: "5" },
     ];
-    expect(reseedRecords(samples, mine)).toEqual([...samples, ...mine]);
-    expect(reseedRecords(samples, [])).toEqual(samples);
+    expect(myRecordsFromChain(chain, [{ handle: "jay-k" }], [{ fan: "fan-early" }]).map((r) => r.at)).toEqual(["3", "4", "5"]);
+    expect(myRecordsFromChain([], [{ handle: "jay-k" }], [{ fan: "fan-early" }])).toEqual([]);
   });
 });
 
@@ -52,6 +54,19 @@ describe("concernsRapper", () => {
     expect(concernsRapper({ kind: KIND.registered, payload: { handle: "a", name: "A" } }, "a")).toBe(true);
     expect(concernsRapper({ kind: KIND.support, payload: { rapperHandle: "a", fan: "f", amount: 1, supporterNo: 1 } }, "a")).toBe(true);
     expect(concernsRapper({ kind: KIND.support, payload: { rapperHandle: "b", fan: "f", amount: 1, supporterNo: 1 } }, "a")).toBe(false);
+    expect(concernsRapper({ kind: KIND.workHidden, payload: { rapperHandle: "a", workId: "w", title: "t" } }, "a")).toBe(true);
     expect(concernsRapper({ kind: "other", payload: { handle: "a" } }, "a")).toBe(false);
+  });
+});
+
+describe("concernsWork", () => {
+  it("그 곡의 응원·내림 기록만", () => {
+    const sup = (rapperHandle: string, workId?: string) => ({ kind: KIND.support, payload: { rapperHandle, workId, fan: "f", amount: 1, supporterNo: 1 } });
+    expect(concernsWork(sup("a", "w1"), "a", "w1")).toBe(true);
+    expect(concernsWork(sup("a", "w2"), "a", "w1")).toBe(false);
+    expect(concernsWork(sup("b", "w1"), "a", "w1")).toBe(false);
+    expect(concernsWork(sup("a"), "a", "w1")).toBe(false);
+    expect(concernsWork({ kind: KIND.workHidden, payload: { rapperHandle: "a", workId: "w1", title: "t" } }, "a", "w1")).toBe(true);
+    expect(concernsWork({ kind: KIND.registered, payload: { handle: "a", name: "A" } }, "a", "w1")).toBe(false);
   });
 });
