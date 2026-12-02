@@ -20,7 +20,8 @@ import { useLedgerStore } from "@/store/ledger-store";
 
 const AMOUNTS = [1, 5, 10, 50] as const;
 
-export function SupportDialog({ rapper, nextNo }: { rapper: Rapper; nextNo: number }) {
+/** nextNo: 이 팬이 받을(이미 서포터면 이미 가진) 번호. already: 이미 응원한 적이 있는가. */
+export function SupportDialog({ rapper, nextNo, already }: { rapper: Rapper; nextNo: number; already: boolean }) {
   const support = useLedgerStore((s) => s.support);
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState<string>("5");
@@ -37,14 +38,15 @@ export function SupportDialog({ rapper, nextNo }: { rapper: Rapper; nextNo: numb
     }
   }
 
+  // 열 때마다 응원 화면부터 시작한다. 닫는 길(X, 바깥 클릭, Esc, 아래 "닫기" 버튼)이 여럿이라
+  // 닫을 때 지우면 한 길을 빠뜨리기 쉽다(2026-12-02: "닫기" 버튼으로 닫으면 다시 열어도 완료 화면이 남아 재응원이 막혔다).
+  const changeOpen = (next: boolean) => {
+    if (next) setDone(null);
+    setOpen(next);
+  };
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) setDone(null);
-      }}
-    >
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
         <Button size="lg">
           <PenLine aria-hidden /> 응원하고 사인 남기기
@@ -56,7 +58,17 @@ export function SupportDialog({ rapper, nextNo }: { rapper: Rapper; nextNo: numb
             <DialogHeader>
               <DialogTitle>{rapper.name}에게 응원 보내기</DialogTitle>
               <DialogDescription>
-                지금 응원하면 당신은 <span className="font-mono text-foreground">{nextNo}번째</span> 서포터가 됩니다. POC 라 실제 돈은
+                {already ? (
+                  <>
+                    당신은 이미 <span className="font-mono text-foreground">{nextNo}번째</span> 서포터입니다. 추가 응원은 번호를 바꾸지 않고 받은
+                    응원에 더해집니다.
+                  </>
+                ) : (
+                  <>
+                    지금 응원하면 당신은 <span className="font-mono text-foreground">{nextNo}번째</span> 서포터가 됩니다.
+                  </>
+                )}{" "}
+                POC 라 실제 돈은
                 오가지 않고, 기록만 이 브라우저의 해시 체인에 남습니다.
               </DialogDescription>
             </DialogHeader>
@@ -91,7 +103,7 @@ export function SupportDialog({ rapper, nextNo }: { rapper: Rapper; nextNo: numb
               이 번호는 바뀌지 않습니다. {rapper.name}이(가) 나중에 유명해져도 당신은 {done}번째입니다.
             </p>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>
+              <Button variant="outline" onClick={() => changeOpen(false)}>
                 닫기
               </Button>
             </DialogFooter>

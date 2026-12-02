@@ -1,8 +1,33 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { visibleGenres } from "@/lib/domain/join";
 import { youtubeThumbnailUrl } from "@/lib/domain/youtube";
 import type { Rapper } from "@/lib/domain/types";
+
+/** 맨 아래 한 줄. 앞 3개만, 넘치면 "+N". 긴 이름은 말줄임하고 title 로 전체를 보여 준다. */
+function GenreBadges({ genres }: { genres: readonly string[] }) {
+  const { shown, rest } = visibleGenres(genres);
+  if (shown.length === 0) return null;
+  return (
+    <ul className="flex min-w-0 gap-1" aria-label="장르">
+      {shown.map((g) => (
+        <li key={g} className="min-w-0">
+          <Badge variant="secondary" className="block max-w-full truncate" title={g}>
+            {g}
+          </Badge>
+        </li>
+      ))}
+      {rest > 0 && (
+        <li className="shrink-0">
+          <Badge variant="outline" aria-label={`장르 ${rest}개 더`}>
+            +{rest}
+          </Badge>
+        </li>
+      )}
+    </ul>
+  );
+}
 
 export function RapperCard({ rapper, supporters }: { rapper: Rapper; supporters: number }) {
   const latest = rapper.works[0];
@@ -21,21 +46,19 @@ export function RapperCard({ rapper, supporters }: { rapper: Rapper; supporters:
           <CardTitle className="text-base">{rapper.name}</CardTitle>
           <p className="line-clamp-2 text-sm text-muted-foreground">{rapper.tagline}</p>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-          {rapper.from && (
-            <>
-              <span>{rapper.from}</span>
-              <span aria-hidden>·</span>
-            </>
-          )}
-          <span>
-            서포터 <span className="font-mono text-foreground">{supporters}</span>명
-          </span>
-          {rapper.genres.slice(0, 2).map((g) => (
-            <Badge key={g} variant="secondary" className="ml-auto first:ml-0">
-              {g}
-            </Badge>
-          ))}
+        <CardContent className="space-y-2 text-xs text-muted-foreground">
+          <p className="flex min-w-0 items-center gap-1.5">
+            {rapper.from && (
+              <>
+                <span className="truncate">{rapper.from}</span>
+                <span aria-hidden>·</span>
+              </>
+            )}
+            <span className="shrink-0">
+              서포터 <span className="font-mono text-foreground">{supporters}</span>명
+            </span>
+          </p>
+          <GenreBadges genres={rapper.genres} />
         </CardContent>
       </Link>
     </Card>

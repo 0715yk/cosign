@@ -36,7 +36,7 @@ export default function HomePage() {
           <h2 id="browse" className="text-xl font-semibold">
             둘러보기
           </h2>
-          <p className="text-sm text-muted-foreground">서포터가 적을수록 당신의 번호가 앞섭니다</p>
+          <p className="text-sm text-muted-foreground">아직 알려지지 않은 래퍼일수록 앞 번호의 코시그니처를 받아요</p>
         </div>
         <RapperGrid />
       </section>

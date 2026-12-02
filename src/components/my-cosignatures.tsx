@@ -79,7 +79,9 @@ export function MyCosignatures() {
 
       <p className="text-xs text-muted-foreground">
         POC 데이터는 이 브라우저에만 있습니다.{" "}
-        <button type="button" className="underline underline-offset-2" onClick={() => window.confirm("이 브라우저의 응원·등록 기록을 모두 지우고 예시 데이터로 되돌릴까요?") && reset()}>
+        <button type="button" className="underline underline-offset-2" onClick={() => {
+            if (window.confirm("이 브라우저의 응원·등록 기록을 모두 지우고 예시 데이터로 되돌릴까요?")) void reset();
+          }}>
           처음 상태로 되돌리기
         </button>
       </p>

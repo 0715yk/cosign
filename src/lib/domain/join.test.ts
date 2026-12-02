@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAME_MAX, parseGenres, validateJoin, type JoinDraft } from "./join";
+import { GENRE_MAX_COUNT, GENRE_MAX_LENGTH, NAME_MAX, parseGenres, validateJoin, visibleGenres, type JoinDraft } from "./join";
 
 const ok: JoinDraft = { name: "제이케이", handle: "jay-k", tagline: "붐뱁", from: "인천", genres: "붐뱁", youtube: "https://youtu.be/dQw4w9WgXcQ" };
 
@@ -31,6 +31,22 @@ describe("validateJoin", () => {
 
   it("유튜브 링크가 아니면 오류", () => {
     expect(validateJoin({ ...ok, youtube: "https://vimeo.com/1" }).youtube).toBeDefined();
+  });
+});
+
+describe("장르 제한", () => {
+  it("개수·길이 경계", () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => `g${i}`).join(",");
+    expect(validateJoin({ ...ok, genres: many(GENRE_MAX_COUNT) }).genres).toBeUndefined();
+    expect(validateJoin({ ...ok, genres: many(GENRE_MAX_COUNT + 1) }).genres).toBeDefined();
+    expect(validateJoin({ ...ok, genres: "가".repeat(GENRE_MAX_LENGTH) }).genres).toBeUndefined();
+    expect(validateJoin({ ...ok, genres: "가".repeat(GENRE_MAX_LENGTH + 1) }).genres).toBeDefined();
+  });
+
+  it("visibleGenres: 앞 3개와 나머지 개수", () => {
+    expect(visibleGenres(["a", "b", "c", "d", "e"])).toEqual({ shown: ["a", "b", "c"], rest: 2 });
+    expect(visibleGenres(["a"])).toEqual({ shown: ["a"], rest: 0 });
+    expect(visibleGenres([])).toEqual({ shown: [], rest: 0 });
   });
 });
 

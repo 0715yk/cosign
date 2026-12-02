@@ -47,7 +47,7 @@ export function RapperProfile({ handle }: { handle: string }) {
           </p>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {rapper.genres.map((g) => (
-              <Badge key={g} variant="secondary">
+              <Badge key={g} variant="secondary" className="max-w-full truncate" title={g}>
                 {g}
               </Badge>
             ))}
@@ -62,7 +62,7 @@ export function RapperProfile({ handle }: { handle: string }) {
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <SupportDialog rapper={rapper} nextNo={nextSupporterNo(supports, handle, fan)} />
+        <SupportDialog rapper={rapper} nextNo={nextSupporterNo(supports, handle, fan)} already={Boolean(mine)} />
         {mine && (
           <p className="text-sm">
             당신은 이미 <span className="font-mono text-brand">{mine.supporterNo}번째</span> 서포터입니다. 또 응원해도 번호는 그대로예요.

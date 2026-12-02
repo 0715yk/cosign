@@ -34,8 +34,7 @@ export default function ShowcasePage() {
         ))}
       </ol>
       <p className="text-xs text-muted-foreground">
-        상금은 참가비가 아니라 플랫폼 수수료와 후원사에서 나옵니다. 심사는 투표와 실력으로만 하며 추첨 요소가 없습니다(
-        <code>devdocs/decisions/0003</code>).
+        상금은 참가비를 모아 만들지 않고 플랫폼 수수료와 후원사에서 나옵니다. 결과는 투표로만 정하고, 뽑기나 추첨은 없습니다.
       </p>
     </div>
   );

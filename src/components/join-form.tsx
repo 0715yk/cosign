@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { NAME_MAX, TAGLINE_MAX, parseGenres, validateJoin, type JoinDraft, type JoinErrors } from "@/lib/domain/join";
+import { GENRE_MAX_COUNT, GENRE_MAX_LENGTH, NAME_MAX, TAGLINE_MAX, parseGenres, validateJoin, type JoinDraft, type JoinErrors } from "@/lib/domain/join";
 import { parseYoutubeId } from "@/lib/domain/youtube";
 import { useLedgerStore } from "@/store/ledger-store";
 
@@ -98,7 +98,7 @@ export function JoinForm() {
       )}
       {field("tagline", "한 줄 소개", <Textarea {...a11y("tagline")} rows={2} maxLength={TAGLINE_MAX} value={draft.tagline} onChange={(e) => set({ tagline: e.target.value })} />)}
       {field("from", "어디서 활동하나요", <Input {...a11y("from")} placeholder="예: 인천 · 대학생" value={draft.from} onChange={(e) => set({ from: e.target.value })} />)}
-      {field("genres", "장르", <Input {...a11y("genres", true)} value={draft.genres} onChange={(e) => set({ genres: e.target.value })} />, "쉼표로 구분. 예: 붐뱁, 스토리텔링")}
+      {field("genres", "장르", <Input {...a11y("genres", true)} value={draft.genres} onChange={(e) => set({ genres: e.target.value })} />, `쉼표로 구분, ${GENRE_MAX_COUNT}개까지(하나당 ${GENRE_MAX_LENGTH}자). 예: 붐뱁, 스토리텔링`)}
       {field(
         "youtube",
         "첫 영상 (유튜브 링크)",
