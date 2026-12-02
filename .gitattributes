@@ -1,0 +1,19 @@
+* text=auto eol=lf
+
+# 하네스의 셸 스크립트·훅과 에이전트 정의는 Windows 에서도 LF 로 체크아웃한다.
+# CRLF 로 체크아웃되면 sh 가 훅을 실행하지 못하고, 스크립트가 정의 파일의 frontmatter 를 읽지 못한다.
+*.sh text eol=lf
+.githooks/* text eol=lf
+.agents/** text eol=lf
+.claude/** text eol=lf
+.codex/** text eol=lf
+worklog/*.md text eol=lf
+
+# 바이너리 에셋은 줄바꿈 변환을 하지 않는다.
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.mp3 binary

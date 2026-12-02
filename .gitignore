@@ -1,0 +1,26 @@
+/tmp/
+.DS_Store
+
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# 에이전트 작업 파일
+.commit-msg.txt
+.claude/settings.local.json
+# 에이전트 사이의 중간 산출물 (reviewer 리포트 등). 커밋 훅이 여기의 review-report.md 를 읽는다.
+_workspace/
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+
+# 테스트 산출물
+coverage/
+test-results/
+playwright-report/

@@ -1,0 +1,14 @@
+# Codex 용 reviewer 정의. 지침의 원본은 .agents/agents/reviewer.md 이고 이 파일은 그것을 가리키기만 한다.
+#
+# 왜 (2026-11-11): Codex 는 custom agent 를 .codex/agents/*.toml 에서 읽는다. 지침 본문을 여기에 복사하면
+# 원본이 둘이 되어 어긋난다(AGENTS.md §8). 그래서 "원본을 읽고 따르라" 한 줄만 둔다.
+# 필드는 2026-11-11 에 문서로 확인한 필수 세 개(name, description, developer_instructions)만 쓴다.
+# 이 저장소에서 Codex 로 실행해 보지는 않았다. 동작하지 않으면 scripts/review-prompt.sh 방식을 쓴다(devdocs/models.md).
+name = "reviewer"
+description = "변경(스테이징된 diff)을 기준표로 검수해 PASS / REDO 를 판정하고 리포트를 _workspace/review-report.md 에 남기는 리뷰어. 커밋 전 모든 변경에 사용."
+developer_instructions = """
+저장소 루트의 .agents/agents/reviewer.md 를 처음부터 끝까지 읽고 그 지침을 그대로 따른다.
+그 파일 머리의 frontmatter(--- 사이)는 다른 플랫폼의 설정이므로 무시한다.
+호출자가 준 입력(기준표 목록, 변경 의도, 모델 이름, 회차)을 그 지침의 "입력" 절에 대응시킨다.
+_workspace/review-report.md 외에는 어떤 파일도 만들거나 고치지 않는다.
+"""

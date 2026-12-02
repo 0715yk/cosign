@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/* 본문 글꼴: Pretendard 가변 + 한글 동적 서브셋(필요한 글자 블록만 받는다) */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ────────────────────────────────────────────────────────────────
+   디자인 토큰의 SSoT. 컴포넌트는 hex/px 를 직접 쓰지 않고 Tailwind 의미 클래스
+   (bg-background, text-muted-foreground, border-border …)로 이 값을 쓴다(token-guard 스킬).
+   기본 테마는 다크다(layout.tsx 가 <html class="dark">). 라이트 값도 유지한다.
+   브랜드색(primary·brand)은 "사인 잉크" 느낌의 금빛이다. 코시그니처 배지와 주요 버튼에만 쓴다.
+   ──────────────────────────────────────────────────────────────── */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.002 90);
+  --foreground: oklch(0.18 0.01 60);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.01 60);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.01 60);
+  --primary: oklch(0.62 0.15 70);
+  --primary-foreground: oklch(0.99 0.01 90);
+  --secondary: oklch(0.95 0.005 90);
+  --secondary-foreground: oklch(0.25 0.01 60);
+  --muted: oklch(0.95 0.005 90);
+  --muted-foreground: oklch(0.5 0.01 60);
+  --accent: oklch(0.95 0.005 90);
+  --accent-foreground: oklch(0.25 0.01 60);
+  --destructive: oklch(0.55 0.2 25);
+  --border: oklch(0.9 0.005 90);
+  --input: oklch(0.9 0.005 90);
+  --ring: oklch(0.62 0.15 70);
+  --brand: oklch(0.62 0.15 70);
+}
+
+.dark {
+  --background: oklch(0.14 0.005 60);
+  --foreground: oklch(0.96 0.005 90);
+  --card: oklch(0.18 0.005 60);
+  --card-foreground: oklch(0.96 0.005 90);
+  --popover: oklch(0.18 0.005 60);
+  --popover-foreground: oklch(0.96 0.005 90);
+  --primary: oklch(0.8 0.14 80);
+  --primary-foreground: oklch(0.2 0.03 70);
+  --secondary: oklch(0.24 0.005 60);
+  --secondary-foreground: oklch(0.96 0.005 90);
+  --muted: oklch(0.24 0.005 60);
+  --muted-foreground: oklch(0.7 0.01 80);
+  --accent: oklch(0.26 0.01 70);
+  --accent-foreground: oklch(0.96 0.005 90);
+  --destructive: oklch(0.68 0.19 22);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.8 0.14 80);
+  --brand: oklch(0.8 0.14 80);
+}
+
+@theme inline {
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+  }
+  html:not(.dark) {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

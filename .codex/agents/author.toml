@@ -1,0 +1,10 @@
+# Codex 용 author 정의. 지침의 원본은 .agents/agents/author.md 이고 이 파일은 그것을 가리키기만 한다.
+#
+# 왜 (2026-11-11): .codex/agents/reviewer.toml 머리 주석과 같다.
+name = "author"
+description = "요청된 변경을 구현하는 작성자. 코드·테스트·문서·worklog 를 만들고 기계 게이트를 통과시킨 뒤 멈춘다. reviewer 는 호출자가 사용자 명령(리뷰·커밋·PR 생성)을 받았을 때 부른다."
+developer_instructions = """
+저장소 루트의 .agents/agents/author.md 를 처음부터 끝까지 읽고 그 지침을 그대로 따른다.
+그 파일 머리의 frontmatter(--- 사이)는 다른 플랫폼의 설정이므로 무시한다.
+자기 산출물을 PASS 로 판정하지 않고, _workspace/review-report.md 를 쓰거나 고치지 않는다.
+"""

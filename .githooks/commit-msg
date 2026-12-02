@@ -1,0 +1,6 @@
+#!/bin/sh
+# 커밋 메시지 양식 강제 — 유의사항(인수인계) 줄과 Review(판정 기록)·Author-Model·Reviewer-Model(모델 기록) 꼬리줄이 없으면 거부된다.
+#
+# 왜 (2026-11-10): PR 리뷰가 없어 커밋 메시지가 유일한 인수인계·판정 기록이다.
+# 검사 내용은 scripts/verify-commit-msg.sh 가 원본.
+exec sh "$(git rev-parse --show-toplevel)/scripts/verify-commit-msg.sh" "$1"

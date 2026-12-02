@@ -1,0 +1,7 @@
+#!/bin/sh
+# 커밋 게이트 — 실패하면 커밋이 중단된다. 내용은 scripts/check.sh 가 원본.
+#
+# 왜 (2026-11-10): PR 리뷰가 없으므로 깨진 상태가 커밋되기 전에 기계가 막아야 한다.
+# 활성화(클론마다 1회): git config core.hooksPath .githooks
+# 우회(--no-verify) 금지 — 실패하면 원인을 고친다.
+exec sh "$(git rev-parse --show-toplevel)/scripts/check.sh" fast
