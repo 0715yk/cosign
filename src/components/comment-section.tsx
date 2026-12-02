@@ -13,7 +13,8 @@ import type { Support } from "@/lib/domain/types";
 import { useLedgerStore } from "@/store/ledger-store";
 
 /** 곡 댓글. 댓글은 1토큰 이상 응원과 함께만 쓸 수 있다(comment.ts). 내린 곡에는 새 댓글을 받지 않는다. */
-export function CommentSection({ rapperHandle, workId, closed }: { rapperHandle: string; workId: string; closed: boolean }) {
+/** closed: "hidden" 내린 곡, "own" 내 곡 — 둘 다 새 댓글을 받지 않는다. */
+export function CommentSection({ rapperHandle, workId, closed }: { rapperHandle: string; workId: string; closed?: "hidden" | "own" }) {
   const id = useId();
   const { supports, fan, support } = useLedgerStore();
   const [message, setMessage] = useState("");
@@ -48,7 +49,9 @@ export function CommentSection({ rapperHandle, workId, closed }: { rapperHandle:
       </h2>
 
       {closed ? (
-        <p className="text-sm text-muted-foreground">내린 게시물이라 새 댓글을 받지 않습니다.</p>
+        <p className="text-sm text-muted-foreground">
+          {closed === "hidden" ? "내린 게시물이라 새 댓글을 받지 않습니다." : "내 곡에는 댓글을 남길 수 없어요. 팬들의 댓글을 볼 수 있습니다."}
+        </p>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-2 rounded-lg border p-3">
           <Label htmlFor={`${id}-msg`} className="sr-only">

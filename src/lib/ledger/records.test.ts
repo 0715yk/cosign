@@ -68,5 +68,7 @@ describe("concernsWork", () => {
     expect(concernsWork(sup("a"), "a", "w1")).toBe(false);
     expect(concernsWork({ kind: KIND.workHidden, payload: { rapperHandle: "a", workId: "w1", title: "t" } }, "a", "w1")).toBe(true);
     expect(concernsWork({ kind: KIND.registered, payload: { handle: "a", name: "A" } }, "a", "w1")).toBe(false);
+    expect(concernsWork({ kind: KIND.workPosted, payload: { rapperHandle: "a", workId: "w1", title: "t", youtubeId: "y" } }, "a", "w1")).toBe(true);
+    expect(concernsRapper({ kind: KIND.workPosted, payload: { rapperHandle: "a", workId: "w1", title: "t", youtubeId: "y" } }, "a")).toBe(true);
   });
 });

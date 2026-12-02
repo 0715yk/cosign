@@ -8,7 +8,7 @@ import { FanLink } from "@/components/fan-link";
 import { KIND, concernsRapper, concernsWork } from "@/lib/ledger/records";
 import { useLedgerStore } from "@/store/ledger-store";
 
-const KIND_LABEL: Record<string, string> = { [KIND.support]: "응원", [KIND.registered]: "래퍼 등록", [KIND.workHidden]: "게시물 내림" };
+const KIND_LABEL: Record<string, string> = { [KIND.support]: "응원", [KIND.registered]: "래퍼 등록", [KIND.workHidden]: "게시물 내림", [KIND.workPosted]: "게시물 올림" };
 
 /** 원장 기록. rapperHandle(·workId)을 주면 관련 항목만 보여 주되, 검증은 체인 전체로 한다. */
 export function LedgerPanel({ rapperHandle, workId }: { rapperHandle?: string; workId?: string }) {
@@ -89,7 +89,7 @@ function LedgerRow({
             {title && ` · ${title}`} · {p.amount} 토큰 · {p.supporterNo}번째
             {p.message && <span className="block truncate text-xs text-muted-foreground">“{p.message}”</span>}
           </>
-        ) : entry.kind === KIND.workHidden ? (
+        ) : entry.kind === KIND.workHidden || entry.kind === KIND.workPosted ? (
           `${handle} · ${p.title}`
         ) : (
           `${p.name} (@${p.handle})`

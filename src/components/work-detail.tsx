@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, EyeOff } from "lucide-react";
+import { EyeOff } from "lucide-react";
 import { CommentSection } from "@/components/comment-section";
 import { LedgerPanel } from "@/components/ledger-panel";
 import { ReactionBar } from "@/components/reaction-bar";
 import { SupportDialog } from "@/components/support-dialog";
 import { TopSupporterList } from "@/components/supporter-lists";
 import { YoutubePlayer } from "@/components/youtube-player";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { nextSupporterNo, workTotal } from "@/lib/domain/cosignature";
+import { nextSupporterNo, supporterCount, workTotal } from "@/lib/domain/cosignature";
 import { rankOf, rankSupporters } from "@/lib/domain/ranking";
 import { useLedgerStore } from "@/store/ledger-store";
 
@@ -36,10 +37,6 @@ export function WorkDetail({ handle, workId }: { handle: string; workId: string 
 
   return (
     <article className="space-y-6">
-      <Link href={`/r/${handle}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden /> {rapper.name}
-      </Link>
-
       {work.hiddenAt ? (
         <div className="flex aspect-video items-center justify-center gap-2 rounded-lg border bg-muted text-sm text-muted-foreground">
           <EyeOff className="size-5" aria-hidden />
@@ -50,11 +47,24 @@ export function WorkDetail({ handle, workId }: { handle: string; workId: string 
       )}
 
       <header className="flex flex-wrap items-end gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold tracking-tight">{work.title}</h1>
-          <p className="text-sm text-muted-foreground">
-            {rapper.name} · {new Date(work.postedAt).toLocaleDateString("ko-KR")}
-          </p>
+        <div className="min-w-0 flex-1 space-y-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{work.title}</h1>
+            <p className="text-sm text-muted-foreground">{new Date(work.postedAt).toLocaleDateString("ko-KR")}</p>
+          </div>
+          {/* 래퍼 프로필. 피드에서 들어오기도 하므로 "뒤로가기" 모양이 아니라 프로필로 래퍼 페이지에 간다. */}
+          <Link
+            href={`/r/${handle}`}
+            className="inline-flex items-center gap-3 rounded-full py-1 pr-4 pl-1 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <Avatar className="size-9" aria-hidden>
+              <AvatarFallback>{rapper.name.slice(0, 1)}</AvatarFallback>
+            </Avatar>
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{rapper.name}</span>
+              <span className="block text-xs text-muted-foreground">서포터 {supporterCount(supports, handle)}명</span>
+            </span>
+          </Link>
         </div>
         <dl className="text-right text-sm">
           <dt className="text-muted-foreground">이 곡이 받은 응원</dt>
@@ -63,9 +73,10 @@ export function WorkDetail({ handle, workId }: { handle: string; workId: string 
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        {!work.hiddenAt && (
+        {!work.hiddenAt && !isOwner && (
           <SupportDialog rapper={rapper} work={work} nextNo={nextSupporterNo(supports, handle, fan)} already={already} />
         )}
+        {isOwner && <p className="text-sm text-muted-foreground">내 곡에는 응원·댓글·반응을 남길 수 없어요.</p>}
         {myRank && (
           <p className="text-sm">
             이 곡에 <span className="font-mono">{myRank.total} 토큰</span> · 이 곡 서포터 중{" "}
@@ -86,7 +97,7 @@ export function WorkDetail({ handle, workId }: { handle: string; workId: string 
         )}
       </div>
 
-      <ReactionBar rapperHandle={handle} workId={workId} closed={Boolean(work.hiddenAt)} />
+      <ReactionBar rapperHandle={handle} workId={workId} closed={Boolean(work.hiddenAt) || isOwner} />
 
       <section aria-labelledby="work-top" className="space-y-3">
         <h2 id="work-top" className="text-lg font-semibold">
@@ -95,7 +106,7 @@ export function WorkDetail({ handle, workId }: { handle: string; workId: string 
         <TopSupporterList ranks={rankSupporters(supports, scope).slice(0, 20)} me={fan} empty="아직 이 곡을 응원한 사람이 없습니다. 1위가 비어 있어요." />
       </section>
 
-      <CommentSection rapperHandle={handle} workId={workId} closed={Boolean(work.hiddenAt)} />
+      <CommentSection rapperHandle={handle} workId={workId} closed={work.hiddenAt ? "hidden" : isOwner ? "own" : undefined} />
 
       <LedgerPanel rapperHandle={handle} workId={workId} />
     </article>

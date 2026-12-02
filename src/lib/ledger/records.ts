@@ -4,7 +4,7 @@
 import type { Rapper, Support } from "@/lib/domain/types";
 import { appendEntry, type LedgerEntry } from "./hash-chain";
 
-export const KIND = { registered: "rapper.registered", support: "support", workHidden: "work.hidden" } as const;
+export const KIND = { registered: "rapper.registered", support: "support", workHidden: "work.hidden", workPosted: "work.posted" } as const;
 
 export interface RegisteredPayload {
   handle: string;
@@ -21,6 +21,14 @@ export interface SupportPayload {
   message?: string;
 }
 
+/** 래퍼가 곡을 올린 기록. "이 영상을 이 날 이 래퍼가 올렸다" 의 증거(ADR 0004) */
+export interface WorkPostedPayload {
+  rapperHandle: string;
+  workId: string;
+  title: string;
+  youtubeId: string;
+}
+
 /** 래퍼가 곡을 내린 기록. 지우지 않고 "내렸다"를 남긴다 */
 export interface WorkHiddenPayload {
   rapperHandle: string;
@@ -28,9 +36,12 @@ export interface WorkHiddenPayload {
   title: string;
 }
 
+/** 래퍼·곡을 가리키는 기록 종류(래퍼 등록 제외) */
+const WORK_KINDS: ReadonlySet<string> = new Set([KIND.support, KIND.workHidden, KIND.workPosted]);
+
 export interface PendingRecord {
   kind: string;
-  payload: RegisteredPayload | SupportPayload | WorkHiddenPayload;
+  payload: RegisteredPayload | SupportPayload | WorkHiddenPayload | WorkPostedPayload;
   at: string;
 }
 
@@ -86,11 +97,11 @@ export function myRecordsFromChain(
 /** 이 래퍼와 관련된 기록인가(등록 또는 이 래퍼에게 간 응원). */
 export function concernsRapper(entry: Pick<LedgerEntry, "kind" | "payload">, handle: string): boolean {
   const p = entry.payload as Partial<RegisteredPayload & SupportPayload & WorkHiddenPayload>;
-  return entry.kind === KIND.registered ? p.handle === handle : (entry.kind === KIND.support || entry.kind === KIND.workHidden) && p.rapperHandle === handle;
+  return entry.kind === KIND.registered ? p.handle === handle : WORK_KINDS.has(entry.kind) && p.rapperHandle === handle;
 }
 
 /** 이 곡과 관련된 기록인가(그 곡에 간 응원, 그 곡을 내린 기록). */
 export function concernsWork(entry: Pick<LedgerEntry, "kind" | "payload">, rapperHandle: string, workId: string): boolean {
   const p = entry.payload as Partial<SupportPayload & WorkHiddenPayload>;
-  return (entry.kind === KIND.support || entry.kind === KIND.workHidden) && p.rapperHandle === rapperHandle && p.workId === workId;
+  return WORK_KINDS.has(entry.kind) && p.rapperHandle === rapperHandle && p.workId === workId;
 }

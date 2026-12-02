@@ -14,7 +14,7 @@ description: "폼 입력·검증·제출을 만들 때 쓰는 패턴. 제어 입
 
 ## 순수 검증 함수 모양
 
-실제 예는 `src/lib/domain/join.ts` 의 `validateJoin`(가입 폼)이다. 새 폼도 같은 모양으로 만든다.
+실제 예는 `src/lib/domain/upload.ts` 의 `validateUpload`(업로드 폼, 활동 정보는 `join.ts` 의 `validateJoin` 을 부른다)이다. 새 폼도 같은 모양으로 만든다.
 
 ```ts
 // 예: src/lib/profile/validate.ts

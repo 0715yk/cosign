@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { GENRE_MAX_COUNT, GENRE_MAX_LENGTH, NAME_MAX, parseGenres, validateJoin, visibleGenres, type JoinDraft } from "./join";
 
-const ok: JoinDraft = { name: "제이케이", handle: "jay-k", tagline: "붐뱁", from: "인천", genres: "붐뱁", youtube: "https://youtu.be/dQw4w9WgXcQ" };
+const ok: JoinDraft = { name: "제이케이", handle: "jay-k", tagline: "붐뱁", from: "인천", genres: "붐뱁" };
 
 describe("validateJoin", () => {
-  it("올바른 입력은 오류가 없다. 유튜브는 비워도 된다", () => {
+  it("올바른 입력은 오류가 없다", () => {
     expect(validateJoin(ok)).toEqual({});
-    expect(validateJoin({ ...ok, youtube: "" })).toEqual({});
   });
 
   it("활동명: 비면 오류, 상한 경계", () => {
@@ -25,13 +24,11 @@ describe("validateJoin", () => {
 
   it("예약어와 이미 쓰는 주소는 오류", () => {
     expect(validateJoin({ ...ok, handle: "join" }).handle).toBeDefined();
+    expect(validateJoin({ ...ok, handle: "upload" }).handle).toBeDefined();
     expect(validateJoin({ ...ok, handle: "taken" }, ["taken"]).handle).toBeDefined();
     expect(validateJoin({ ...ok, handle: "free" }, ["taken"]).handle).toBeUndefined();
   });
 
-  it("유튜브 링크가 아니면 오류", () => {
-    expect(validateJoin({ ...ok, youtube: "https://vimeo.com/1" }).youtube).toBeDefined();
-  });
 });
 
 describe("장르 제한", () => {

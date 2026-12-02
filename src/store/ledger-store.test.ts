@@ -36,11 +36,15 @@ describe("옛 저장본 이전(persist merge)", () => {
     const s = useLedgerStore.getState();
     expect(s.fan).toBe("fan-old00001");
     expect(s.mine.map((r) => r.at)).toEqual(["2026-12-02T03:52:37Z", "2026-12-02T03:56:33Z"]);
-    expect(s.owned).toEqual([]);
+    // 회귀: owned 가 없던 저장본도 내 기록의 래퍼 등록(b-rave)으로 내 래퍼를 되찾는다
+    expect(s.owned).toEqual(["b-rave"]);
     expect(s.reactions).toEqual([]);
     expect(s.supports.find((x) => x.id === "s1")?.workId).toBe("w1");
     expect(s.supports.some((x) => x.id === "x1")).toBe(true);
     expect(s.rappers.some((r) => r.handle === "b-rave")).toBe(true);
+    // 회귀: 곡 없는 옛 응원(x1, 12-02 03:52)은 그 시각 이전 제이케이의 가장 최근 곡(w3 막차, 11-27)으로 채워진다
+    expect(s.supports.find((x) => x.id === "x1")?.workId).toBe("w3");
+    expect((s.mine[0].payload as { workId?: string }).workId).toBe("w3");
     expect(s.chain).toHaveLength(SAMPLE_COUNT + 2);
     expect(await verifyChain(s.chain)).toEqual({ ok: true, length: SAMPLE_COUNT + 2 });
   });
@@ -93,6 +97,29 @@ describe("ledger store", () => {
     await useLedgerStore.getState().support("jay-k", "w1", 1, "  좋다  ");
     const last = useLedgerStore.getState().chain.at(-1);
     expect(last?.payload).toMatchObject({ amount: 1, message: "좋다" });
+  });
+
+  it("새 게시물: 내 래퍼에는 곡이 생기고 '올림' 기록이 원장에 남는다. 남의 래퍼에는 못 올린다", async () => {
+    await expect(useLedgerStore.getState().postWork("jay-k", { title: "남의 곡", youtubeId: "jNQXAC9IVRw" })).rejects.toThrow("내 래퍼");
+    await useLedgerStore.getState().registerRapper({ handle: "poster", name: "P", tagline: "", from: "", genres: [], works: [] });
+    const work = await useLedgerStore.getState().postWork("poster", { title: "새 곡", youtubeId: "jNQXAC9IVRw" });
+    const { rappers, chain } = useLedgerStore.getState();
+    expect(rappers.find((r) => r.handle === "poster")?.works.at(-1)).toEqual(work);
+    expect(chain.at(-1)).toMatchObject({ kind: KIND.workPosted, payload: { rapperHandle: "poster", workId: work.id, youtubeId: "jNQXAC9IVRw" } });
+    expect(await verifyChain(chain)).toMatchObject({ ok: true });
+  });
+
+  it("내 래퍼에게는 응원·댓글·반응이 안 된다(원장·상태 그대로)", async () => {
+    await useLedgerStore.getState().registerRapper({ handle: "me-rap", name: "Me", tagline: "", from: "", genres: [], works: [] });
+    const work = await useLedgerStore.getState().postWork("me-rap", { title: "내 곡", youtubeId: "jNQXAC9IVRw" });
+    const before = useLedgerStore.getState();
+    await expect(before.support("me-rap", work.id, 5)).rejects.toThrow("내 래퍼");
+    await expect(before.support("me-rap", work.id, 1, "셀프 댓글")).rejects.toThrow("내 래퍼");
+    before.react("me-rap", work.id, "fire");
+    const after = useLedgerStore.getState();
+    expect(after.supports).toHaveLength(before.supports.length);
+    expect(after.reactions).toHaveLength(0);
+    expect(after.chain).toHaveLength(before.chain.length);
   });
 
   it("래퍼 등록은 이 브라우저 소유(owned)로 남는다", async () => {

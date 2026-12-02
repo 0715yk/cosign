@@ -9,10 +9,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { nextSupporterNo } from "@/lib/domain/cosignature";
+import { fillLegacyWork, guessWorkId } from "@/lib/domain/legacy-work";
 import { mergeRappers, mergeSupports } from "@/lib/domain/merge-saved";
 import { toggleReaction, type Reaction, type ReactionKey } from "@/lib/domain/reaction";
 import { SAMPLE_RAPPERS, SAMPLE_SUPPORTS } from "@/lib/domain/sample-data";
-import type { Rapper, Support } from "@/lib/domain/types";
+import type { Rapper, Support, Work } from "@/lib/domain/types";
 import { appendEntry, type LedgerEntry } from "@/lib/ledger/hash-chain";
 import {
   KIND,
@@ -22,6 +23,7 @@ import {
   sampleRecords,
   supportRecord,
   type PendingRecord,
+  type SupportPayload,
 } from "@/lib/ledger/records";
 
 interface LedgerState {
@@ -45,6 +47,8 @@ interface LedgerState {
   registerRapper: (rapper: Omit<Rapper, "registeredAt">) => Promise<Rapper>;
   hideWork: (rapperHandle: string, workId: string) => Promise<void>;
   react: (rapperHandle: string, workId: string, key: ReactionKey) => void;
+  /** 래퍼 본인이 새 곡을 올린다. 올린 기록이 원장에 남는다 */
+  postWork: (rapperHandle: string, work: Pick<Work, "title" | "youtubeId">) => Promise<Work>;
   reset: () => Promise<void>;
 }
 
@@ -60,6 +64,33 @@ const seed = () => ({
   mine: [] as PendingRecord[],
   chain: [] as LedgerEntry[],
 });
+
+/** 원장 기록 중 곡 없는 옛 응원에 곡을 채운다(응원 목록과 같은 규칙: guessWorkId). */
+function fillLegacyRecord(record: PendingRecord, rappers: readonly Rapper[]): PendingRecord {
+  if (record.kind !== KIND.support) return record;
+  const payload = record.payload as SupportPayload;
+  if (payload.workId) return record;
+  const workId = guessWorkId(rappers, payload.rapperHandle, record.at);
+  return workId ? { ...record, payload: { ...payload, workId } } : record;
+}
+
+/** 내 기록 중 래퍼 등록 기록의 handle. */
+const ownedFromRecords = (records: readonly PendingRecord[]) =>
+  records.filter((r) => r.kind === KIND.registered).map((r) => (r.payload as { handle: string }).handle);
+
+/** 본인 래퍼(이 브라우저에서 만든 래퍼)에는 응원·댓글·반응을 못 한다(ADR 0004 결정 11). 화면이 막지만 우회되지 않게 여기서도 거부한다. */
+export class OwnRapperError extends Error {
+  constructor() {
+    super("내 래퍼에게는 응원·댓글·반응을 남길 수 없습니다.");
+  }
+}
+
+/** 내 래퍼가 아닌데 곡을 올리려 할 때. */
+export class NotOwnerError extends Error {
+  constructor() {
+    super("내 래퍼에만 게시물을 올릴 수 있습니다.");
+  }
+}
 
 /** 옛 저장본(원장째 저장하던 v1)의 모양. mine 이 없으면 chain 에서 내 기록만 골라낸다 */
 type Saved = Partial<LedgerState> & { chain?: LedgerEntry[] };
@@ -77,7 +108,8 @@ export const useLedgerStore = create<LedgerState>()(
       },
 
       async support(rapperHandle, workId, amount, message) {
-        const { supports, chain, mine, fan } = get();
+        const { supports, chain, mine, fan, owned } = get();
+        if (owned.includes(rapperHandle)) throw new OwnRapperError();
         const at = new Date().toISOString();
         const entry: Support = {
           id: newId(), rapperHandle, workId, fan, amount, at, supporterNo: nextSupporterNo(supports, rapperHandle, fan),
@@ -116,8 +148,29 @@ export const useLedgerStore = create<LedgerState>()(
       },
 
       react(rapperHandle, workId, key) {
-        const { reactions, fan } = get();
+        const { reactions, fan, owned } = get();
+        if (owned.includes(rapperHandle)) return;
         set({ reactions: toggleReaction(reactions, { rapperHandle, workId, fan, key, at: new Date().toISOString() }) });
+      },
+
+      async postWork(rapperHandle, input) {
+        const { rappers, chain, mine, owned } = get();
+        // 곡은 래퍼 본인만 올린다(남의 래퍼에 곡을 붙이지 못하게 스토어에서도 막는다).
+        if (!owned.includes(rapperHandle)) throw new NotOwnerError();
+        const at = new Date().toISOString();
+        const work: Work = { id: `w-${newId().slice(0, 8)}`, title: input.title, youtubeId: input.youtubeId, postedAt: at };
+        const record: PendingRecord = {
+          kind: KIND.workPosted,
+          payload: { rapperHandle, workId: work.id, title: work.title, youtubeId: work.youtubeId },
+          at,
+        };
+        const nextChain = await appendEntry(chain, record.kind, record.payload, at);
+        set({
+          rappers: rappers.map((r) => (r.handle === rapperHandle ? { ...r, works: [...r.works, work] } : r)),
+          mine: [...mine, record],
+          chain: nextChain,
+        });
+        return work;
       },
 
       async reset() {
@@ -131,15 +184,20 @@ export const useLedgerStore = create<LedgerState>()(
       // 예시 래퍼·응원은 항상 코드의 최신 값, 저장본에서는 이 브라우저에서 만든 것만(merge-saved.ts 주석 참고).
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Saved;
-        const mine = saved.mine ?? myRecordsFromChain(saved.chain ?? [], SAMPLE_RAPPERS, SAMPLE_SUPPORTS);
+        const rappers = mergeRappers(SAMPLE_RAPPERS, saved.rappers);
+        const mine = (saved.mine ?? myRecordsFromChain(saved.chain ?? [], SAMPLE_RAPPERS, SAMPLE_SUPPORTS)).map((r) =>
+          fillLegacyRecord(r, rappers),
+        );
         return {
           ...current,
           fan: saved.fan ?? current.fan,
-          owned: saved.owned ?? [],
+          // 내 기록에 "래퍼 등록" 이 있으면 내 래퍼다. owned 가 생기기 전 저장본도 이걸로 되찾는다(worklog legacy-support-without-work).
+          owned: [...new Set([...(saved.owned ?? []), ...ownedFromRecords(mine)])],
           reactions: saved.reactions ?? [],
           mine,
-          rappers: mergeRappers(SAMPLE_RAPPERS, saved.rappers),
-          supports: mergeSupports(SAMPLE_SUPPORTS, saved.supports),
+          rappers,
+          // 곡 단위 응원 이전의 응원에는 곡을 채운다(legacy-work.ts). 응원 목록과 원장(mine)에 같은 규칙을 쓴다.
+          supports: fillLegacyWork(mergeSupports(SAMPLE_SUPPORTS, saved.supports), rappers),
         };
       },
       // 저장된 값을 읽은 뒤 원장을 다시 쌓고 hydrated 를 켠다. create() 가 끝나기 전에 불리므로 상태의 액션만 쓴다.

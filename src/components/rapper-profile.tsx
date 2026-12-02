@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { EyeOff } from "lucide-react";
+import { EyeOff, Plus } from "lucide-react";
 import { LedgerPanel } from "@/components/ledger-panel";
 import { FirstSupporterList, TopSupporterList } from "@/components/supporter-lists";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -15,7 +15,7 @@ import { youtubeThumbnailUrl } from "@/lib/domain/youtube";
 import { useLedgerStore } from "@/store/ledger-store";
 
 export function RapperProfile({ handle }: { handle: string }) {
-  const { hydrated, rappers, supports, fan } = useLedgerStore();
+  const { hydrated, rappers, supports, fan, owned } = useLedgerStore();
   if (!hydrated) return <p className="text-sm text-muted-foreground">불러오는 중…</p>;
   const rapper = rappers.find((r) => r.handle === handle);
   if (!rapper) {
@@ -71,9 +71,20 @@ export function RapperProfile({ handle }: { handle: string }) {
       </p>
 
       <section aria-labelledby="works" className="space-y-3">
-        <h2 id="works" className="text-lg font-semibold">
-          게시물 <span className="font-mono text-sm text-muted-foreground">{works.length}</span>
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="works" className="text-lg font-semibold">
+            게시물 <span className="font-mono text-sm text-muted-foreground">{works.length}</span>
+          </h2>
+          {owned.includes(handle) && (
+            <div className="ml-auto">
+              <Button asChild size="sm">
+                <Link href={`/upload?as=${handle}`}>
+                  <Plus aria-hidden /> 새 게시물 올리기
+                </Link>
+              </Button>
+            </div>
+          )}
+        </div>
         {works.length === 0 ? (
           <p className="text-sm text-muted-foreground">아직 올린 게시물이 없습니다.</p>
         ) : (

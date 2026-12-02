@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Crown, PenLine } from "lucide-react";
+import { Crown, EyeOff, PenLine, Plus } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cosignatureLabel } from "@/lib/domain/cosignature";
+import { cosignatureLabel, workTotal } from "@/lib/domain/cosignature";
 import { fanProfile } from "@/lib/domain/profile";
 import { currentMonthOf, monthLabel } from "@/lib/domain/ranking";
+import { youtubeThumbnailUrl } from "@/lib/domain/youtube";
 import { useLedgerStore } from "@/store/ledger-store";
 
 /** 사람 페이지 본문. /u/[fan] 과 /me(내 것)가 같이 쓴다. */
@@ -41,19 +43,55 @@ export function FanProfileView({ fan }: { fan: string }) {
       </dl>
 
       {myRappers.length > 0 && (
-        <section aria-labelledby="my-rappers" className="space-y-2">
-          <h2 id="my-rappers" className="text-lg font-semibold">
-            이 브라우저에서 등록한 래퍼
+        <section aria-labelledby="my-works" className="space-y-4">
+          <h2 id="my-works" className="text-lg font-semibold">
+            내가 올린 게시물
           </h2>
-          <ul className="flex flex-wrap gap-2">
-            {myRappers.map((r) => (
-              <li key={r.handle}>
-                <Link href={`/r/${r.handle}`} className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
-                  {r.name} <span className="font-mono text-xs text-muted-foreground">@{r.handle}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {myRappers.map((r) => {
+            const works = [...r.works].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+            return (
+              <div key={r.handle} className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link href={`/r/${r.handle}`} className="text-sm font-medium hover:underline">
+                    {r.name} <span className="font-mono text-xs text-muted-foreground">@{r.handle}</span>
+                  </Link>
+                  <div className="ml-auto">
+                    <Button asChild size="sm">
+                      <Link href={`/upload?as=${r.handle}`}>
+                        <Plus aria-hidden /> 새 게시물 올리기
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+                {works.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">아직 올린 게시물이 없습니다.</p>
+                ) : (
+                  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {works.map((w) => (
+                      <li key={w.id}>
+                        <Link href={`/r/${r.handle}/w/${w.id}`} className="group block space-y-1 rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
+                          <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
+                            {w.hiddenAt ? (
+                              <span className="flex size-full items-center justify-center gap-1 text-xs text-muted-foreground">
+                                <EyeOff className="size-3.5" aria-hidden /> 내린 게시물
+                              </span>
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element -- 외부 유튜브 썸네일
+                              <img src={youtubeThumbnailUrl(w.youtubeId)} alt="" loading="lazy" className="size-full object-cover" />
+                            )}
+                          </div>
+                          <p className="truncate text-sm">{w.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            응원 <span className="font-mono text-foreground">{workTotal(supports, r.handle, w.id)}</span>
+                          </p>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </section>
       )}
 

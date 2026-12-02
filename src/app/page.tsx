@@ -21,8 +21,8 @@ export default function HomePage() {
         </p>
         <div className="flex flex-wrap gap-2">
           <Button asChild>
-            <Link href="/join">
-              래퍼로 시작하기 <ArrowRight aria-hidden />
+            <Link href="/upload">
+              업로드하기 <ArrowRight aria-hidden />
             </Link>
           </Button>
           <Button asChild variant="outline">

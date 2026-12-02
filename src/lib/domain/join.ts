@@ -1,5 +1,4 @@
 // 래퍼 등록 입력 검사(순수). 화면과 나중의 서버 API 가 같이 쓴다.
-import { parseYoutubeId } from "./youtube";
 
 export interface JoinDraft {
   name: string;
@@ -7,7 +6,6 @@ export interface JoinDraft {
   tagline: string;
   from: string;
   genres: string;
-  youtube: string;
 }
 
 export type JoinErrors = Partial<Record<keyof JoinDraft, string>>;
@@ -18,7 +16,7 @@ export const TAGLINE_MAX = 80;
 export const GENRE_MAX_COUNT = 5;
 export const GENRE_MAX_LENGTH = 12;
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,22}[a-z0-9]$/; // 3~24자
-const RESERVED = new Set(["join", "me", "showcase", "r", "api", "admin"]);
+const RESERVED = new Set(["join", "upload", "me", "showcase", "r", "u", "api", "admin"]);
 
 export function validateJoin(draft: JoinDraft, taken: readonly string[] = []): JoinErrors {
   const errors: JoinErrors = {};
@@ -35,8 +33,6 @@ export function validateJoin(draft: JoinDraft, taken: readonly string[] = []): J
   const genres = parseGenres(draft.genres);
   if (genres.length > GENRE_MAX_COUNT) errors.genres = `장르는 ${GENRE_MAX_COUNT}개까지입니다.`;
   else if (genres.some((g) => g.length > GENRE_MAX_LENGTH)) errors.genres = `장르 하나는 ${GENRE_MAX_LENGTH}자까지입니다.`;
-
-  if (draft.youtube.trim() && !parseYoutubeId(draft.youtube)) errors.youtube = "유튜브 영상 링크를 알아보지 못했습니다.";
   return errors;
 }
 
