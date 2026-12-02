@@ -1,6 +1,6 @@
 import type { Rapper, Support } from "./types";
 
-// 뼈대 단계의 예시 데이터. 이름·영상은 모두 가상이다(영상 ID 는 유튜브에 처음 올라온 공개 영상으로, 자리만 채우는 용도).
+// 뼈대 단계의 예시 데이터. 이름·영상은 모두 가상이다(영상은 사용자가 고른 공개 유튜브 영상 하나를 자리에 넣은 것).
 export const SAMPLE_RAPPERS: readonly Rapper[] = [
   {
     handle: "jay-k",
@@ -8,7 +8,7 @@ export const SAMPLE_RAPPERS: readonly Rapper[] = [
     tagline: "자취방에서 녹음하는 붐뱁. 가사로 승부합니다.",
     from: "인천 · 대학생",
     genres: ["붐뱁", "스토리텔링"],
-    works: [{ id: "w1", title: "월세 (Demo)", youtubeId: "jNQXAC9IVRw", postedAt: "2026-11-20T12:00:00Z" }],
+    works: [{ id: "w1", title: "월세 (Demo)", youtubeId: "PEIglqe30WU", postedAt: "2026-11-20T12:00:00Z" }],
     registeredAt: "2026-11-18T09:00:00Z",
   },
   {
@@ -17,7 +17,7 @@ export const SAMPLE_RAPPERS: readonly Rapper[] = [
     tagline: "멜로디컬 싱잉랩. 밤에 듣기 좋은 노래를 만들어요.",
     from: "부산 · 고3",
     genres: ["싱잉랩", "감성"],
-    works: [{ id: "w2", title: "새벽 세 시", youtubeId: "jNQXAC9IVRw", postedAt: "2026-11-25T12:00:00Z" }],
+    works: [{ id: "w2", title: "새벽 세 시", youtubeId: "PEIglqe30WU", postedAt: "2026-11-25T12:00:00Z" }],
     registeredAt: "2026-11-24T09:00:00Z",
   },
   {

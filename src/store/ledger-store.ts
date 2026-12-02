@@ -5,6 +5,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { nextSupporterNo } from "@/lib/domain/cosignature";
+import { mergeRappers } from "@/lib/domain/merge-saved";
 import { SAMPLE_RAPPERS, SAMPLE_SUPPORTS } from "@/lib/domain/sample-data";
 import type { Rapper, Support } from "@/lib/domain/types";
 import { appendEntry, type LedgerEntry } from "@/lib/ledger/hash-chain";
@@ -59,6 +60,11 @@ export const useLedgerStore = create<LedgerState>()(
     {
       name: "cosign.ledger.v1",
       partialize: (s) => ({ fan: s.fan, rappers: s.rappers, supports: s.supports, chain: s.chain }),
+      // 예시 래퍼는 항상 코드의 최신 값, 저장본에서는 직접 등록한 래퍼만(mergeRappers 주석 참고).
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<LedgerState>;
+        return { ...current, ...saved, rappers: mergeRappers(SAMPLE_RAPPERS, saved.rappers) };
+      },
       // 저장된 값을 읽은 뒤 hydrated 를 켠다. create() 가 끝나기 전에 불리므로 바깥 변수(useLedgerStore) 대신 상태의 액션을 쓴다.
       onRehydrateStorage: () => (state) => state?.setHydrated(),
     },

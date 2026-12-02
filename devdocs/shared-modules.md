@@ -13,6 +13,7 @@
 | 가입 입력 검사 | `src/lib/domain/join.ts` | `validateJoin`(길이 상한 `NAME_MAX`·`TAGLINE_MAX`, 중복 핸들), 장르 파싱(`parseGenres`) | 가입 폼(`form-guide` 의 실제 예) |
 | 유튜브 링크 | `src/lib/domain/youtube.ts` | 링크에서 id 추출(`parseYoutubeId`), 임베드·썸네일 주소 | 작업물 등록·재생 |
 | 둘러보기 정렬 | `src/lib/domain/browse.ts` | 서포터 수 내림차순 → 등록 최신순(`sortForBrowse`) | 둘러보기 화면(`RapperGrid`) |
+| 저장본 합치기 | `src/lib/domain/merge-saved.ts` | 브라우저 저장본과 예시 래퍼 합치기(`mergeRappers`): 예시는 코드 값, 저장본은 직접 등록한 것만 | `src/store/ledger-store.ts` 의 persist `merge` |
 | 표본 데이터 | `src/lib/domain/sample-data.ts` | DB 가 없는 동안의 래퍼·응원 표본(`SAMPLE_RAPPERS`·`SAMPLE_SUPPORTS`, `findRapper`) | 목록·프로필 화면 |
 | 해시 체인 장부 | `src/lib/ledger/hash-chain.ts` | 로컬 해시 체인(`LedgerEntry`, 정규화 `canonical`, 검증 `Verification`, `shortHash`). 테스트넷 기록 전 단계의 "기록 불변·순서" 시뮬레이션 | 장부 패널, `src/store/ledger-store.ts` |
 | 장부 스토어 | `src/store/ledger-store.ts` (`useLedgerStore`) | 응원·배지 기록을 해시 체인에 쌓는 Zustand 스토어(클라이언트 상태) | 응원 다이얼로그·장부 패널 |
